@@ -38,7 +38,7 @@ import '../models/water_sample_request.dart';
 
 class ApiService {
 
-  static const String baseUrl = "http://172.120.27.234:8080/api";
+  static const String baseUrl = "http://172.120.12.66:8080/api";
  // static const String baseUrl ="http://localhost:8080/api";
   Future<IndexResponse> calculateIndices(
       WaterSampleRequest request) async {

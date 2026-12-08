@@ -1,129 +1,612 @@
 package com.heavyguard.heavyguard.report;
 
 import com.heavyguard.heavyguard.dto.IndexResponse;
+import com.heavyguard.heavyguard.dto.MetalResult;
 import com.heavyguard.heavyguard.dto.WaterSampleRequest;
 import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.*;
 
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class PDFGenerator {
 
-    public static byte[] generateReport(WaterSampleRequest request,
-                                        IndexResponse response) {
+    public static byte[] generateReport(
+            WaterSampleRequest request,
+            IndexResponse response) {
 
         try {
 
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            ByteArrayOutputStream output =
+                    new ByteArrayOutputStream();
 
-            Document document = new Document(PageSize.A4);
-            PdfWriter.getInstance(document, output);
+            Document document =
+                    new Document(
+                            PageSize.A4,
+                            36,
+                            36,
+                            40,
+                            40
+                    );
+
+            PdfWriter.getInstance(
+                    document,
+                    output
+            );
 
             document.open();
 
-            // ============================
-            // Title
-            // ============================
+            // ==================================================
+            // FONTS
+            // ==================================================
 
-            Font titleFont = FontFactory.getFont(
-                    FontFactory.HELVETICA_BOLD, 20);
+            Font titleFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA_BOLD,
+                            22
+                    );
+
+            Font subtitleFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA,
+                            10,
+                            Font.NORMAL,
+                            BaseColor.GRAY
+                    );
+
+            Font headingFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA_BOLD,
+                            15
+                    );
+
+            Font normalFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA,
+                            10
+                    );
+
+            Font boldFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA_BOLD,
+                            10
+                    );
+
+            Font warningFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA_BOLD,
+                            10,
+                            BaseColor.RED
+                    );
+
+            Font safeFont =
+                    FontFactory.getFont(
+                            FontFactory.HELVETICA_BOLD,
+                            10,
+                            new BaseColor(0, 128, 0)
+                    );
+
+            // ==================================================
+            // HEADER
+            // ==================================================
 
             Paragraph title =
-                    new Paragraph("HeavyGuard Water Quality Report", titleFont);
+                    new Paragraph(
+                            "HeavyGuard",
+                            titleFont
+                    );
 
-            title.setAlignment(Element.ALIGN_CENTER);
+            title.setAlignment(
+                    Element.ALIGN_CENTER
+            );
 
             document.add(title);
 
-            document.add(new Paragraph(" "));
-            document.add(new Paragraph("Generated: "
-                    + LocalDateTime.now()));
+            Paragraph reportTitle =
+                    new Paragraph(
+                            "Water Quality Analysis Report",
+                            headingFont
+                    );
 
-            document.add(new Paragraph(" "));
+            reportTitle.setAlignment(
+                    Element.ALIGN_CENTER
+            );
 
-            // ============================
-            // Heavy Metal Table
-            // ============================
+            document.add(reportTitle);
 
-            PdfPTable table = new PdfPTable(2);
+            document.add(
+                    new Paragraph(
+                            "Automated Heavy Metal Pollution Assessment",
+                            subtitleFont
+                    )
+            );
 
-            table.setWidthPercentage(100);
+            document.add(
+                    new Paragraph(" ")
+            );
 
-            table.addCell("Parameter");
-            table.addCell("Value (mg/L)");
+            // ==================================================
+            // REPORT INFORMATION
+            // ==================================================
 
-            table.addCell("Lead");
-            table.addCell(String.valueOf(request.getLead()));
+            document.add(
+                    new Paragraph(
+                            "Report Information",
+                            headingFont
+                    )
+            );
 
-            table.addCell("Cadmium");
-            table.addCell(String.valueOf(request.getCadmium()));
+            PdfPTable infoTable =
+                    new PdfPTable(2);
 
-            table.addCell("Arsenic");
-            table.addCell(String.valueOf(request.getArsenic()));
+            infoTable.setWidthPercentage(100);
 
-            table.addCell("Mercury");
-            table.addCell(String.valueOf(request.getMercury()));
+            infoTable.setWidths(
+                    new float[]{35, 65}
+            );
 
-            table.addCell("Chromium");
-            table.addCell(String.valueOf(request.getChromium()));
+            addCell(
+                    infoTable,
+                    "Generated On",
+                    boldFont
+            );
 
-            table.addCell("Nickel");
-            table.addCell(String.valueOf(request.getNickel()));
+            addCell(
+                    infoTable,
+                    LocalDateTime.now()
+                            .format(
+                                    DateTimeFormatter.ofPattern(
+                                            "dd-MM-yyyy HH:mm:ss"
+                                    )
+                            ),
+                    normalFont
+            );
 
-            document.add(table);
+            addCell(
+                    infoTable,
+                    "Standard",
+                    boldFont
+            );
 
-            document.add(new Paragraph(" "));
+            addCell(
+                    infoTable,
+                    response.getSelectedStandard(),
+                    normalFont
+            );
 
-            // ============================
-            // Indices Table
-            // ============================
+            document.add(infoTable);
 
-            PdfPTable resultTable = new PdfPTable(2);
+            document.add(
+                    new Paragraph(" ")
+            );
 
-            resultTable.setWidthPercentage(100);
+            // ==================================================
+            // OVERALL ASSESSMENT
+            // ==================================================
 
-            resultTable.addCell("Index");
-            resultTable.addCell("Value");
+            document.add(
+                    new Paragraph(
+                            "Overall Assessment",
+                            headingFont
+                    )
+            );
 
-            resultTable.addCell("HPI");
-            resultTable.addCell(String.valueOf(response.getHpi()));
+            PdfPTable assessmentTable =
+                    new PdfPTable(2);
 
-            resultTable.addCell("HMPI");
-            resultTable.addCell(String.valueOf(response.getHmpi()));
+            assessmentTable.setWidthPercentage(100);
 
-            resultTable.addCell("HEI");
-            resultTable.addCell(String.valueOf(response.getHei()));
+            addCell(
+                    assessmentTable,
+                    "Water Quality",
+                    boldFont
+            );
 
-            resultTable.addCell("WQI");
-            resultTable.addCell(String.valueOf(response.getWqi()));
+            addCell(
+                    assessmentTable,
+                    response.getWaterQuality(),
+                    normalFont
+            );
 
-            resultTable.addCell("Water Quality");
-            resultTable.addCell(String.valueOf(response.getWaterQuality()));
+            addCell(
+                    assessmentTable,
+                    "Risk Level",
+                    boldFont
+            );
 
-            resultTable.addCell("Risk Level");
-            resultTable.addCell(String.valueOf(response.getRiskLevel()));
+            addCell(
+                    assessmentTable,
+                    response.getRiskLevel(),
+                    normalFont
+            );
 
-            document.add(resultTable);
+            document.add(
+                    assessmentTable
+            );
 
-            document.add(new Paragraph(" "));
+            document.add(
+                    new Paragraph(" ")
+            );
 
-            // ============================
-            // Interpretation
-            // ============================
+            // ==================================================
+            // POLLUTION INDICES
+            // ==================================================
 
-            Font heading =
-                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14);
+            document.add(
+                    new Paragraph(
+                            "Pollution Indices",
+                            headingFont
+                    )
+            );
 
-            document.add(new Paragraph("Interpretation", heading));
+            PdfPTable indexTable =
+                    new PdfPTable(2);
 
-            document.add(new Paragraph(
-                    NLGGenerator.generateReport(request, response)));
+            indexTable.setWidthPercentage(100);
 
-            document.add(new Paragraph(" "));
+            addHeaderCell(
+                    indexTable,
+                    "Index"
+            );
 
-            document.add(new Paragraph(
-                    "This report was automatically generated by HeavyGuard."));
+            addHeaderCell(
+                    indexTable,
+                    "Calculated Value"
+            );
+
+            addCell(
+                    indexTable,
+                    "Heavy Metal Pollution Index (HPI)",
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    format(response.getHpi()),
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    "Heavy Metal Pollution Index (HMPI)",
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    format(response.getHmpi()),
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    "Heavy Metal Evaluation Index (HEI)",
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    format(response.getHei()),
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    "Water Quality Index (WQI)",
+                    normalFont
+            );
+
+            addCell(
+                    indexTable,
+                    format(response.getWqi()),
+                    normalFont
+            );
+
+            document.add(indexTable);
+
+            document.add(
+                    new Paragraph(" ")
+            );
+
+            // ==================================================
+            // HEAVY METAL ANALYSIS
+            // ==================================================
+
+            document.add(
+                    new Paragraph(
+                            "Heavy Metal Analysis",
+                            headingFont
+                    )
+            );
+
+            PdfPTable metalTable =
+                    new PdfPTable(5);
+
+            metalTable.setWidthPercentage(100);
+
+            metalTable.setWidths(
+                    new float[]{
+                            22,
+                            18,
+                            18,
+                            22,
+                            20
+                    }
+            );
+
+            addHeaderCell(
+                    metalTable,
+                    "Metal"
+            );
+
+            addHeaderCell(
+                    metalTable,
+                    "Measured\n(mg/L)"
+            );
+
+            addHeaderCell(
+                    metalTable,
+                    "Limit\n(mg/L)"
+            );
+
+            addHeaderCell(
+                    metalTable,
+                    "Status"
+            );
+
+            addHeaderCell(
+                    metalTable,
+                    "Exceedance"
+            );
+
+            if (response.getMetalResults() != null) {
+
+                for (
+                        MetalResult metal :
+                        response.getMetalResults()
+                ) {
+
+                    addCell(
+                            metalTable,
+                            metal.getMetal()
+                                    + " ("
+                                    + metal.getSymbol()
+                                    + ")",
+                            normalFont
+                    );
+
+                    addCell(
+                            metalTable,
+                            format(
+                                    metal.getMeasuredValue()
+                            ),
+                            normalFont
+                    );
+
+                    addCell(
+                            metalTable,
+                            format(
+                                    metal.getPermissibleLimit()
+                            ),
+                            normalFont
+                    );
+
+                    Font statusFont =
+                            metal.isExceeded()
+                                    ? warningFont
+                                    : safeFont;
+
+                    addCell(
+                            metalTable,
+                            metal.isExceeded()
+                                    ? "EXCEEDED"
+                                    : "WITHIN LIMIT",
+                            statusFont
+                    );
+
+                    if (metal.isExceeded()) {
+
+                        addCell(
+                                metalTable,
+                                String.format(
+                                        "%.2f ×",
+                                        metal.getExceedanceRatio()
+                                ),
+                                warningFont
+                        );
+
+                    } else {
+
+                        addCell(
+                                metalTable,
+                                "-",
+                                normalFont
+                        );
+                    }
+                }
+            }
+
+            document.add(
+                    metalTable
+            );
+
+            document.add(
+                    new Paragraph(" ")
+            );
+
+            // ==================================================
+            // DETAILED INTERPRETATION
+            // ==================================================
+
+            document.add(
+                    new Paragraph(
+                            "Analysis Summary",
+                            headingFont
+                    )
+            );
+
+            if (
+                    response.getMetalResults() != null
+                            &&
+                    !response.getMetalResults().isEmpty()
+            ) {
+
+                for (
+                        MetalResult metal :
+                        response.getMetalResults()
+                ) {
+
+                    if (metal.isExceeded()) {
+
+                        Paragraph paragraph =
+                                new Paragraph();
+
+                        paragraph.add(
+                                new Chunk(
+                                        metal.getMetal()
+                                                + " ("
+                                                + metal.getSymbol()
+                                                + ") ",
+                                        warningFont
+                                )
+                        );
+
+                        paragraph.add(
+                                new Chunk(
+                                        "exceeds the permissible "
+                                                + "limit. Measured value: "
+                                                + format(
+                                                        metal.getMeasuredValue()
+                                                )
+                                                + " "
+                                                + metal.getUnit()
+                                                + ", permissible limit: "
+                                                + format(
+                                                        metal.getPermissibleLimit()
+                                                )
+                                                + " "
+                                                + metal.getUnit()
+                                                + ".",
+                                        normalFont
+                                )
+                        );
+
+                        document.add(
+                                paragraph
+                        );
+                    }
+                }
+            }
+
+            document.add(
+                    new Paragraph(" ")
+            );
+
+            // ==================================================
+            // RECOMMENDATIONS
+            // ==================================================
+
+            document.add(
+                    new Paragraph(
+                            "Recommended Actions",
+                            headingFont
+                    )
+            );
+
+            if (
+                    response.getRecommendations() != null
+                            &&
+                    !response.getRecommendations().isEmpty()
+            ) {
+
+                int count = 1;
+
+                for (
+                        String recommendation :
+                        response.getRecommendations()
+                ) {
+
+                    Paragraph recommendationParagraph =
+                            new Paragraph(
+                                    count
+                                            + ". "
+                                            + recommendation,
+                                    normalFont
+                            );
+
+                    recommendationParagraph.setSpacingAfter(
+                            6
+                    );
+
+                    document.add(
+                            recommendationParagraph
+                    );
+
+                    count++;
+                }
+
+            } else {
+
+                document.add(
+                        new Paragraph(
+                                "No specific recommendations "
+                                        + "were generated.",
+                                normalFont
+                        )
+                );
+            }
+
+            document.add(
+                    new Paragraph(" ")
+            );
+
+            // ==================================================
+            // CONCLUSION
+            // ==================================================
+
+            document.add(
+                    new Paragraph(
+                            "Conclusion",
+                            headingFont
+                    )
+            );
+
+            String conclusion =
+                    buildConclusion(response);
+
+            document.add(
+                    new Paragraph(
+                            conclusion,
+                            normalFont
+                    )
+            );
+
+            document.add(
+                    new Paragraph(" ")
+            );
+
+            // ==================================================
+            // FOOTER INFORMATION
+            // ==================================================
+
+            document.add(
+                    new Paragraph(
+                            "HeavyGuard automatically generated "
+                                    + "this report based on the "
+                                    + "provided water sample data.",
+                            subtitleFont
+                    )
+            );
+
+            document.add(
+                    new Paragraph(
+                            "This report is intended for "
+                                    + "water-quality assessment "
+                                    + "and decision support.",
+                            subtitleFont
+                    )
+            );
 
             document.close();
 
@@ -131,10 +614,118 @@ public class PDFGenerator {
 
         } catch (Exception e) {
 
-            throw new RuntimeException("Unable to generate PDF", e);
+            throw new RuntimeException(
+                    "Unable to generate PDF",
+                    e
+            );
+        }
+    }
+
+    // ==========================================================
+    // ADD NORMAL CELL
+    // ==========================================================
+
+    private static void addCell(
+            PdfPTable table,
+            String text,
+            Font font) {
+
+        PdfPCell cell =
+                new PdfPCell(
+                        new Phrase(
+                                text,
+                                font
+                        )
+                );
+
+        cell.setPadding(7);
+
+        table.addCell(cell);
+    }
+
+    // ==========================================================
+    // ADD HEADER CELL
+    // ==========================================================
+
+    private static void addHeaderCell(
+            PdfPTable table,
+            String text) {
+
+        Font font =
+                FontFactory.getFont(
+                        FontFactory.HELVETICA_BOLD,
+                        10
+                );
+
+        PdfPCell cell =
+                new PdfPCell(
+                        new Phrase(
+                                text,
+                                font
+                        )
+                );
+
+        cell.setHorizontalAlignment(
+                Element.ALIGN_CENTER
+        );
+
+        cell.setPadding(7);
+
+        cell.setBackgroundColor(
+                new BaseColor(
+                        230,
+                        230,
+                        230
+                )
+        );
+
+        table.addCell(cell);
+    }
+
+    // ==========================================================
+    // FORMAT NUMBER
+    // ==========================================================
+
+    private static String format(
+            double value) {
+
+        return String.format(
+                "%.4f",
+                value
+        );
+    }
+
+    // ==========================================================
+    // CONCLUSION
+    // ==========================================================
+
+    private static String buildConclusion(
+            IndexResponse response) {
+
+        boolean hasExceeded =
+                response.getMetalResults() != null
+                        &&
+                response.getMetalResults()
+                        .stream()
+                        .anyMatch(
+                                MetalResult::isExceeded
+                        );
+
+        if (hasExceeded) {
+
+            return "The analyzed water sample shows one or "
+                    + "more heavy metal concentrations above "
+                    + "the permissible limits of the selected "
+                    + "standard. Appropriate investigation, "
+                    + "treatment and follow-up testing are "
+                    + "recommended before the water is used "
+                    + "for drinking.";
 
         }
 
+        return "The analyzed heavy metal concentrations "
+                + "are within the permissible limits of the "
+                + "selected standard. Continued periodic "
+                + "monitoring is recommended.";
     }
-
 }

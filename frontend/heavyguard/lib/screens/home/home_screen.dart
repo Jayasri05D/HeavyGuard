@@ -243,12 +243,12 @@ class _HomeScreenState extends State<HomeScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none),
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     onPressed: () {},
+        //     icon: const Icon(Icons.notifications_none),
+        //   ),
+        // ],
       ),
 
       body: SingleChildScrollView(
@@ -291,11 +291,23 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
 
+        // onDestinationSelected: (index) {
+        //   setState(() {
+        //     currentIndex = index;
+        //   });
+        // },
         onDestinationSelected: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
+  setState(() {
+    currentIndex = index;
+  });
+
+  if (index == 1) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.profile,
+    );
+  }
+},
 
         destinations: const [
           NavigationDestination(
@@ -304,11 +316,11 @@ class _HomeScreenState extends State<HomeScreen> {
             label: "Home",
           ),
 
-          NavigationDestination(
-            icon: Icon(Icons.description_outlined),
-            selectedIcon: Icon(Icons.description),
-            label: "Reports",
-          ),
+          // NavigationDestination(
+          //   icon: Icon(Icons.description_outlined),
+          //   selectedIcon: Icon(Icons.description),
+          //   label: "Reports",
+          // ),
 
           NavigationDestination(
             icon: Icon(Icons.person_outline),

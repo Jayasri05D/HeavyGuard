@@ -22,16 +22,16 @@ class UploadCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // const Icon(
-            //   Icons.picture_as_pdf,
-            //   color: AppColors.primary,
-            //   size: 55,
-            // ),
+            const Icon(
+              Icons.picture_as_pdf,
+              color: AppColors.primary,
+              size: 55,
+            ),
 
             const SizedBox(height: 15),
 
             const Text(
-              "Enter Heavy Metal Values",
+              "Upload Report",
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -41,7 +41,7 @@ class UploadCard extends StatelessWidget {
             const SizedBox(height: 8),
 
             const Text(
-              "Manually enter the concentration of heavy metals",
+              "Upload your report file",
               textAlign: TextAlign.center,
             ),
 
@@ -56,7 +56,7 @@ class UploadCard extends StatelessWidget {
                 ),
                 onPressed: onTap,
                 icon: const Icon(Icons.upload_file),
-                label: const Text("Enter Values"),
+                label: const Text("Upload File"),
               ),
             )
           ],
